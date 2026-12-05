@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="OnlineBookStore.Api/OnlineBookStore.Api.csproj" />
+  <Project Path="OnlineBookStore.Business/OnlineBookStore.Business.csproj" />
+  <Project Path="OnlineBookStore.Data/OnlineBookStore.Data.csproj" />
+  <Project Path="OnlineBookStore.Domain/OnlineBookStore.Domain.csproj" />
+  <Project Path="OnlineBookStore.Tests/OnlineBookStore.Tests.csproj" />
+</Solution>
