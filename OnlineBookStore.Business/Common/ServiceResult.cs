@@ -4,7 +4,8 @@ public enum ServiceErrorType
 {
     None = 0,
     BadRequest = 1,
-    NotFound = 2
+    NotFound = 2,
+    Unauthorized = 3
 }
 
 public class ServiceResult
@@ -32,6 +33,13 @@ public class ServiceResult
         ErrorType = ServiceErrorType.NotFound,
         ErrorMessage = errorMessage
     };
+
+    public static ServiceResult Unauthorized(string errorMessage) => new()
+    {
+        IsSuccess = false,
+        ErrorType = ServiceErrorType.Unauthorized,
+        ErrorMessage = errorMessage
+    };
 }
 
 public class ServiceResult<T> : ServiceResult
@@ -56,6 +64,13 @@ public class ServiceResult<T> : ServiceResult
     {
         IsSuccess = false,
         ErrorType = ServiceErrorType.NotFound,
+        ErrorMessage = errorMessage
+    };
+
+    public new static ServiceResult<T> Unauthorized(string errorMessage) => new()
+    {
+        IsSuccess = false,
+        ErrorType = ServiceErrorType.Unauthorized,
         ErrorMessage = errorMessage
     };
 }
