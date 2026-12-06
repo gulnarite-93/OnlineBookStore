@@ -28,8 +28,11 @@ public abstract class CatalogControllerBase : ControllerBase
 
     protected IActionResult MapError(ServiceResult result)
     {
-        return result.ErrorType == ServiceErrorType.NotFound
-            ? NotFound(new { message = result.ErrorMessage })
-            : BadRequest(new { message = result.ErrorMessage });
+        return result.ErrorType switch
+        {
+            ServiceErrorType.NotFound => NotFound(new { message = result.ErrorMessage }),
+            ServiceErrorType.Unauthorized => Unauthorized(new { message = result.ErrorMessage }),
+            _ => BadRequest(new { message = result.ErrorMessage })
+        };
     }
 }
