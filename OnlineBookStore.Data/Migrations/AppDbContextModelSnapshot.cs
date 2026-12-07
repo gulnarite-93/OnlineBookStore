@@ -328,6 +328,12 @@ namespace OnlineBookStore.Data.Migrations
                     b.Property<int>("PublishedYear")
                         .HasColumnType("int");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<int>("StockQuantity")
                         .HasColumnType("int");
 
@@ -358,6 +364,7 @@ namespace OnlineBookStore.Data.Migrations
                             Isbn = "9789952360011",
                             Price = 14.50m,
                             PublishedYear = 1188,
+                            RowVersion = new byte[0],
                             StockQuantity = 25,
                             Title = "Leyli və Məcnun"
                         },
@@ -371,6 +378,7 @@ namespace OnlineBookStore.Data.Migrations
                             Isbn = "9789952360028",
                             Price = 16.00m,
                             PublishedYear = 1197,
+                            RowVersion = new byte[0],
                             StockQuantity = 18,
                             Title = "Yeddi Gözəl"
                         },
@@ -384,6 +392,7 @@ namespace OnlineBookStore.Data.Migrations
                             Isbn = "9789952360035",
                             Price = 18.90m,
                             PublishedYear = 1866,
+                            RowVersion = new byte[0],
                             StockQuantity = 30,
                             Title = "Cinayət və Cəza"
                         },
@@ -397,6 +406,7 @@ namespace OnlineBookStore.Data.Migrations
                             Isbn = "9789952360042",
                             Price = 22.50m,
                             PublishedYear = 1880,
+                            RowVersion = new byte[0],
                             StockQuantity = 15,
                             Title = "Karamazov Qardaşları"
                         },
@@ -410,6 +420,7 @@ namespace OnlineBookStore.Data.Migrations
                             Isbn = "9789952360059",
                             Price = 15.00m,
                             PublishedYear = 1949,
+                            RowVersion = new byte[0],
                             StockQuantity = 40,
                             Title = "1984"
                         },
@@ -423,6 +434,7 @@ namespace OnlineBookStore.Data.Migrations
                             Isbn = "9789952360066",
                             Price = 11.50m,
                             PublishedYear = 1945,
+                            RowVersion = new byte[0],
                             StockQuantity = 35,
                             Title = "Heyvanıstan"
                         },
@@ -436,6 +448,7 @@ namespace OnlineBookStore.Data.Migrations
                             Isbn = "9780132350884",
                             Price = 54.00m,
                             PublishedYear = 2008,
+                            RowVersion = new byte[0],
                             StockQuantity = 12,
                             Title = "Clean Code"
                         },
@@ -449,9 +462,64 @@ namespace OnlineBookStore.Data.Migrations
                             Isbn = "9780134494166",
                             Price = 58.00m,
                             PublishedYear = 2017,
+                            RowVersion = new byte[0],
                             StockQuantity = 10,
                             Title = "Clean Architecture"
                         });
+                });
+
+            modelBuilder.Entity("OnlineBookStore.Domain.Entities.Cart", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("Carts");
+                });
+
+            modelBuilder.Entity("OnlineBookStore.Domain.Entities.CartItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BookId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CartId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookId");
+
+                    b.HasIndex("CartId", "BookId")
+                        .IsUnique();
+
+                    b.ToTable("CartItems");
                 });
 
             modelBuilder.Entity("OnlineBookStore.Domain.Entities.Category", b =>
@@ -492,6 +560,76 @@ namespace OnlineBookStore.Data.Migrations
                             Id = 4,
                             Name = "Proqramlaşdırma"
                         });
+                });
+
+            modelBuilder.Entity("OnlineBookStore.Domain.Entities.Order", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("OrderDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ShippingAddress")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Orders");
+                });
+
+            modelBuilder.Entity("OnlineBookStore.Domain.Entities.OrderItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BookId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("BookTitle")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookId");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("OrderItems");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -564,14 +702,84 @@ namespace OnlineBookStore.Data.Migrations
                     b.Navigation("Category");
                 });
 
+            modelBuilder.Entity("OnlineBookStore.Domain.Entities.Cart", b =>
+                {
+                    b.HasOne("OnlineBookStore.Domain.Entities.ApplicationUser", "User")
+                        .WithOne()
+                        .HasForeignKey("OnlineBookStore.Domain.Entities.Cart", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("OnlineBookStore.Domain.Entities.CartItem", b =>
+                {
+                    b.HasOne("OnlineBookStore.Domain.Entities.Book", "Book")
+                        .WithMany()
+                        .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("OnlineBookStore.Domain.Entities.Cart", "Cart")
+                        .WithMany("Items")
+                        .HasForeignKey("CartId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Book");
+
+                    b.Navigation("Cart");
+                });
+
+            modelBuilder.Entity("OnlineBookStore.Domain.Entities.Order", b =>
+                {
+                    b.HasOne("OnlineBookStore.Domain.Entities.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("OnlineBookStore.Domain.Entities.OrderItem", b =>
+                {
+                    b.HasOne("OnlineBookStore.Domain.Entities.Book", "Book")
+                        .WithMany()
+                        .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("OnlineBookStore.Domain.Entities.Order", "Order")
+                        .WithMany("Items")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Book");
+
+                    b.Navigation("Order");
+                });
+
             modelBuilder.Entity("OnlineBookStore.Domain.Entities.Author", b =>
                 {
                     b.Navigation("Books");
                 });
 
+            modelBuilder.Entity("OnlineBookStore.Domain.Entities.Cart", b =>
+                {
+                    b.Navigation("Items");
+                });
+
             modelBuilder.Entity("OnlineBookStore.Domain.Entities.Category", b =>
                 {
                     b.Navigation("Books");
+                });
+
+            modelBuilder.Entity("OnlineBookStore.Domain.Entities.Order", b =>
+                {
+                    b.Navigation("Items");
                 });
 #pragma warning restore 612, 618
         }

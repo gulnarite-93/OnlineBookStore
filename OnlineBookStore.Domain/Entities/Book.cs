@@ -11,6 +11,7 @@ public class Book
     public int PublishedYear { get; set; }
     public string? CoverImageUrl { get; set; }
     public DateTime CreatedAt { get; set; }
+    public byte[] RowVersion { get; set; } = [];
 
     public int AuthorId { get; set; }
     public Author Author { get; set; } = null!;

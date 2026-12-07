@@ -40,6 +40,9 @@ public class BookConfiguration : IEntityTypeConfiguration<Book>
         builder.Property(b => b.CreatedAt)
             .IsRequired();
 
+        builder.Property(b => b.RowVersion)
+            .IsRowVersion();
+
         builder.HasOne(b => b.Author)
             .WithMany(a => a.Books)
             .HasForeignKey(b => b.AuthorId)
