@@ -68,6 +68,14 @@ public class ServiceResult<T> : ServiceResult
         ErrorMessage = errorMessage
     };
 
+    public static ServiceResult<T> BadRequest(string errorMessage, T data) => new()
+    {
+        IsSuccess = false,
+        Data = data,
+        ErrorType = ServiceErrorType.BadRequest,
+        ErrorMessage = errorMessage
+    };
+
     public new static ServiceResult<T> NotFound(string errorMessage) => new()
     {
         IsSuccess = false,

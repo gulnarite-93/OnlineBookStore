@@ -1,5 +1,6 @@
 using OnlineBookStore.Business.DTOs.Cart;
 using OnlineBookStore.Business.DTOs.Orders;
+using OnlineBookStore.Business.DTOs.Payments;
 using OnlineBookStore.Domain.Entities;
 
 namespace OnlineBookStore.Business.Mappings;
@@ -54,5 +55,16 @@ public static class OrderMappings
         UnitPrice = item.UnitPrice,
         Quantity = item.Quantity,
         Subtotal = item.UnitPrice * item.Quantity
+    };
+
+    public static PaymentResultDto ToResultDto(this Payment payment, string message) => new()
+    {
+        PaymentId = payment.Id,
+        Status = payment.Status,
+        TransactionReference = payment.TransactionReference,
+        Message = message,
+        CardLast4 = payment.CardLast4,
+        Amount = payment.Amount,
+        CreatedAt = payment.CreatedAt
     };
 }

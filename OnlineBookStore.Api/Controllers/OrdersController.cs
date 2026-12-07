@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OnlineBookStore.Business.DTOs.Orders;
+using OnlineBookStore.Business.DTOs.Payments;
 using OnlineBookStore.Business.Services;
 using OnlineBookStore.Domain.Constants;
 
@@ -11,10 +12,12 @@ namespace OnlineBookStore.Api.Controllers;
 public class OrdersController : CatalogControllerBase
 {
     private readonly IOrderService _orderService;
+    private readonly IPaymentService _paymentService;
 
-    public OrdersController(IOrderService orderService)
+    public OrdersController(IOrderService orderService, IPaymentService paymentService)
     {
         _orderService = orderService;
+        _paymentService = paymentService;
     }
 
     [HttpPost]
@@ -81,5 +84,40 @@ public class OrdersController : CatalogControllerBase
     public async Task<IActionResult> UpdateStatus(int id, [FromBody] UpdateOrderStatusDto dto)
     {
         return HandleResult(await _orderService.UpdateOrderStatusAsync(id, dto));
+    }
+
+    [HttpPost("{id:int}/pay")]
+    [ProducesResponseType(typeof(PaymentResultDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(PaymentResultDto), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Pay(int id, [FromBody] PayOrderDto dto)
+    {
+        var result = await _paymentService.PayOrderAsync(GetCurrentUserId(), id, dto);
+        if (result.IsSuccess)
+        {
+            return Ok(result.Data);
+        }
+
+        if (result.Data is not null)
+        {
+            return BadRequest(result.Data);
+        }
+
+        return MapError(result);
+    }
+
+    [HttpGet("{id:int}/payments")]
+    [ProducesResponseType(typeof(List<PaymentResultDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetPayments(int id)
+    {
+        return HandleResult(await _paymentService.GetOrderPaymentsAsync(
+            GetCurrentUserId(),
+            User.IsInRole(AppRoles.Admin),
+            id));
     }
 }
