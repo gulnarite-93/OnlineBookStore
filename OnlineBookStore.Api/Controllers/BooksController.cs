@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OnlineBookStore.Business.Common;
 using OnlineBookStore.Business.DTOs.Books;
 using OnlineBookStore.Business.Services;
 using OnlineBookStore.Domain.Constants;
@@ -18,10 +19,11 @@ public class BooksController : CatalogControllerBase
 
     [HttpGet]
     [AllowAnonymous]
-    [ProducesResponseType(typeof(List<BookDto>), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetAll()
+    [ProducesResponseType(typeof(PagedResult<BookDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> GetAll([FromQuery] BookQueryParameters query)
     {
-        return HandleResult(await _bookService.GetAllAsync());
+        return HandleResult(await _bookService.GetBooksAsync(query));
     }
 
     [HttpGet("{id:int}")]
