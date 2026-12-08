@@ -6,7 +6,8 @@ public enum ServiceErrorType
     BadRequest = 1,
     NotFound = 2,
     Unauthorized = 3,
-    Forbidden = 4
+    Forbidden = 4,
+    Conflict = 5
 }
 
 public class ServiceResult
@@ -46,6 +47,13 @@ public class ServiceResult
     {
         IsSuccess = false,
         ErrorType = ServiceErrorType.Forbidden,
+        ErrorMessage = errorMessage
+    };
+
+    public static ServiceResult Conflict(string errorMessage) => new()
+    {
+        IsSuccess = false,
+        ErrorType = ServiceErrorType.Conflict,
         ErrorMessage = errorMessage
     };
 }
@@ -94,6 +102,13 @@ public class ServiceResult<T> : ServiceResult
     {
         IsSuccess = false,
         ErrorType = ServiceErrorType.Forbidden,
+        ErrorMessage = errorMessage
+    };
+
+    public new static ServiceResult<T> Conflict(string errorMessage) => new()
+    {
+        IsSuccess = false,
+        ErrorType = ServiceErrorType.Conflict,
         ErrorMessage = errorMessage
     };
 }

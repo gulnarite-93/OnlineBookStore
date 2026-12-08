@@ -35,12 +35,31 @@ public abstract class CatalogControllerBase : ControllerBase
 
     protected IActionResult MapError(ServiceResult result)
     {
-        return result.ErrorType switch
+        var (statusCode, title) = result.ErrorType switch
         {
-            ServiceErrorType.NotFound => NotFound(new { message = result.ErrorMessage }),
-            ServiceErrorType.Unauthorized => Unauthorized(new { message = result.ErrorMessage }),
-            ServiceErrorType.Forbidden => StatusCode(StatusCodes.Status403Forbidden, new { message = result.ErrorMessage }),
-            _ => BadRequest(new { message = result.ErrorMessage })
+            ServiceErrorType.NotFound => (StatusCodes.Status404NotFound, "Tapılmadı"),
+            ServiceErrorType.Unauthorized => (StatusCodes.Status401Unauthorized, "İcazəsiz giriş"),
+            ServiceErrorType.Forbidden => (StatusCodes.Status403Forbidden, "Giriş qadağandır"),
+            ServiceErrorType.Conflict => (StatusCodes.Status409Conflict, "Məlumat ziddiyyəti"),
+            _ => (StatusCodes.Status400BadRequest, "Yanlış sorğu")
         };
+
+        var logger = HttpContext.RequestServices.GetService<ILogger<CatalogControllerBase>>();
+        logger?.LogWarning(
+            "Request {Method} {Path} failed with status {StatusCode}: {ErrorMessage}",
+            HttpContext.Request.Method,
+            HttpContext.Request.Path,
+            statusCode,
+            result.ErrorMessage);
+
+        var problemDetails = new ProblemDetails
+        {
+            Status = statusCode,
+            Title = title,
+            Detail = result.ErrorMessage,
+            Instance = HttpContext.Request.Path
+        };
+
+        return new ObjectResult(problemDetails) { StatusCode = statusCode };
     }
 }

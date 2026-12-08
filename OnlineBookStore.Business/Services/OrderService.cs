@@ -26,9 +26,9 @@ public class OrderService : IOrderService
             return ServiceResult<OrderDto>.BadRequest("Çatdırılma ünvanı boş ola bilməz.");
         }
 
-        if (dto.ShippingAddress.Trim().Length > 500)
+        if (dto.ShippingAddress.Trim().Length > 300)
         {
-            return ServiceResult<OrderDto>.BadRequest("Çatdırılma ünvanı 500 simvoldan uzun ola bilməz.");
+            return ServiceResult<OrderDto>.BadRequest("Çatdırılma ünvanı 300 simvoldan uzun ola bilməz.");
         }
 
         await using var transaction = await _orderRepository.BeginTransactionAsync();
@@ -87,7 +87,7 @@ public class OrderService : IOrderService
         catch (DbUpdateConcurrencyException)
         {
             await transaction.RollbackAsync();
-            return ServiceResult<OrderDto>.BadRequest("Sifariş zamanı kitab stoku dəyişdi. Zəhmət olmasa yenidən cəhd edin.");
+            return ServiceResult<OrderDto>.Conflict("Sifariş zamanı kitab stoku dəyişdi. Zəhmət olmasa yenidən cəhd edin.");
         }
         catch
         {
@@ -154,7 +154,7 @@ public class OrderService : IOrderService
         catch (DbUpdateConcurrencyException)
         {
             await transaction.RollbackAsync();
-            return ServiceResult<OrderDto>.BadRequest("Stok yenilənərkən rəqabət xətası baş verdi. Zəhmət olmasa yenidən cəhd edin.");
+            return ServiceResult<OrderDto>.Conflict("Stok yenilənərkən rəqabət xətası baş verdi. Zəhmət olmasa yenidən cəhd edin.");
         }
         catch
         {
@@ -208,7 +208,7 @@ public class OrderService : IOrderService
         catch (DbUpdateConcurrencyException)
         {
             await transaction.RollbackAsync();
-            return ServiceResult<OrderDto>.BadRequest("Stok yenilənərkən rəqabət xətası baş verdi. Zəhmət olmasa yenidən cəhd edin.");
+            return ServiceResult<OrderDto>.Conflict("Stok yenilənərkən rəqabət xətası baş verdi. Zəhmət olmasa yenidən cəhd edin.");
         }
         catch
         {
