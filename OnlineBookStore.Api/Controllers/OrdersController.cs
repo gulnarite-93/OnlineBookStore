@@ -102,7 +102,15 @@ public class OrdersController : CatalogControllerBase
 
         if (result.Data is not null)
         {
-            return BadRequest(result.Data);
+            var problemDetails = new ProblemDetails
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Title = "Ödəniş uğursuz oldu",
+                Detail = result.ErrorMessage,
+                Instance = HttpContext.Request.Path
+            };
+            problemDetails.Extensions["payment"] = result.Data;
+            return BadRequest(problemDetails);
         }
 
         return MapError(result);
