@@ -351,6 +351,8 @@ namespace OnlineBookStore.Data.Migrations
                     b.HasIndex("Isbn")
                         .IsUnique();
 
+                    b.HasIndex("Title");
+
                     b.ToTable("Books");
 
                     b.HasData(

@@ -14,6 +14,8 @@ public class BookConfiguration : IEntityTypeConfiguration<Book>
             .IsRequired()
             .HasMaxLength(200);
 
+        builder.HasIndex(b => b.Title);
+
         builder.Property(b => b.Description)
             .HasMaxLength(2000);
 

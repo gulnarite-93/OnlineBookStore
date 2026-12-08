@@ -5,6 +5,7 @@ namespace OnlineBookStore.Business.Services;
 
 public interface IBookService
 {
+    Task<ServiceResult<PagedResult<BookDto>>> GetBooksAsync(BookQueryParameters parameters);
     Task<ServiceResult<List<BookDto>>> GetAllAsync();
     Task<ServiceResult<BookDto>> GetByIdAsync(int id);
     Task<ServiceResult<BookDto>> CreateAsync(CreateBookDto dto);

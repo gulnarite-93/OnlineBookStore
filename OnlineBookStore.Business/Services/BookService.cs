@@ -21,6 +21,77 @@ public class BookService : IBookService
         _categoryRepository = categoryRepository;
     }
 
+    private static readonly HashSet<string> AllowedSortFields =
+    [
+        "title",
+        "price",
+        "year",
+        "newest"
+    ];
+
+    public async Task<ServiceResult<PagedResult<BookDto>>> GetBooksAsync(BookQueryParameters parameters)
+    {
+        if (parameters.MinPrice.HasValue && parameters.MaxPrice.HasValue &&
+            parameters.MinPrice.Value > parameters.MaxPrice.Value)
+        {
+            return ServiceResult<PagedResult<BookDto>>.BadRequest("Minimum qiymət maksimum qiymətdən böyük ola bilməz.");
+        }
+
+        var sortBy = string.IsNullOrWhiteSpace(parameters.SortBy)
+            ? "newest"
+            : parameters.SortBy.Trim().ToLowerInvariant();
+
+        if (!AllowedSortFields.Contains(sortBy))
+        {
+            return ServiceResult<PagedResult<BookDto>>.BadRequest(
+                "Yanlış sıralama sahəsi. İcazə verilən dəyərlər: title, price, year, newest.");
+        }
+
+        bool sortDescending;
+        if (string.IsNullOrWhiteSpace(parameters.SortDirection))
+        {
+            sortDescending = sortBy == "newest";
+        }
+        else
+        {
+            var direction = parameters.SortDirection.Trim().ToLowerInvariant();
+            if (direction is not ("asc" or "desc"))
+            {
+                return ServiceResult<PagedResult<BookDto>>.BadRequest(
+                    "Sıralama istiqaməti yalnız 'asc' və ya 'desc' ola bilər.");
+            }
+
+            sortDescending = direction == "desc";
+        }
+
+        var page = parameters.Page < 1 ? 1 : parameters.Page;
+        var pageSize = parameters.PageSize <= 0 ? 12 : Math.Min(parameters.PageSize, 50);
+
+        var filter = new BookQueryFilter(
+            parameters.Search,
+            parameters.CategoryId,
+            parameters.AuthorId,
+            parameters.MinPrice,
+            parameters.MaxPrice,
+            parameters.InStockOnly,
+            sortBy,
+            sortDescending,
+            page,
+            pageSize);
+
+        var (items, totalCount) = await _bookRepository.GetPagedAsync(filter);
+        var totalPages = totalCount == 0 ? 0 : (int)Math.Ceiling(totalCount / (double)pageSize);
+
+        return ServiceResult<PagedResult<BookDto>>.Success(new PagedResult<BookDto>
+        {
+            Items = items.Select(b => b.ToDto()).ToList(),
+            Page = page,
+            PageSize = pageSize,
+            TotalCount = totalCount,
+            TotalPages = totalPages
+        });
+    }
+
     public async Task<ServiceResult<List<BookDto>>> GetAllAsync()
     {
         var books = await _bookRepository.GetAllAsync();
