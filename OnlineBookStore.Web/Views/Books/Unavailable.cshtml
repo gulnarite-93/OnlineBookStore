@@ -1,0 +1,16 @@
+@{
+    ViewData["Title"] = "Xidmət əlçatmazdır";
+    var errorMessage = ViewData["ErrorMessage"] as string ?? "Xidmət müvəqqəti əlçatmazdır.";
+}
+
+<div class="row justify-content-center py-5">
+    <div class="col-md-6">
+        <div class="card border-warning shadow-sm text-center">
+            <div class="card-body p-5">
+                <h1 class="h4 mb-3">@errorMessage</h1>
+                <p class="text-muted mb-4">Zəhmət olmasa bir az sonra yenidən cəhd edin.</p>
+                <a asp-controller="Books" asp-action="Index" class="btn btn-primary">Kitablara qayıt</a>
+            </div>
+        </div>
+    </div>
+</div>

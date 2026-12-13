@@ -1,0 +1,200 @@
+@model BooksIndexViewModel
+@{
+    ViewData["Title"] = "Kitablar";
+    var filter = Model.Filter;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Kitablar</h1>
+    @if (Model.Books.TotalCount > 0)
+    {
+        <span class="text-muted small">Cəmi @Model.Books.TotalCount kitab</span>
+    }
+</div>
+
+<form method="get" asp-controller="Books" asp-action="Index" class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label for="Search" class="form-label">Axtarış</label>
+                <input id="Search" name="Search" value="@filter.Search" class="form-control"
+                       placeholder="Kitab adı, müəllif və ya ISBN..." />
+            </div>
+
+            <div class="col-md-3">
+                <label for="CategoryId" class="form-label">Kateqoriya</label>
+                <select id="CategoryId" name="CategoryId" class="form-select">
+                    <option value="">Bütün kateqoriyalar</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.Id" selected="@(filter.CategoryId == category.Id)">
+                            @category.Name
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-6 col-md-2">
+                <label for="MinPrice" class="form-label">Min. qiymət (₼)</label>
+                <input id="MinPrice" name="MinPrice" type="number" step="0.01" min="0"
+                       value="@(filter.MinPrice?.ToString(System.Globalization.CultureInfo.InvariantCulture))"
+                       class="form-control" />
+            </div>
+
+            <div class="col-6 col-md-2">
+                <label for="MaxPrice" class="form-label">Maks. qiymət (₼)</label>
+                <input id="MaxPrice" name="MaxPrice" type="number" step="0.01" min="0"
+                       value="@(filter.MaxPrice?.ToString(System.Globalization.CultureInfo.InvariantCulture))"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-3">
+                <label for="SortBy" class="form-label">Sıralama</label>
+                <select id="SortBy" name="SortBy" class="form-select">
+                    <option value="newest" selected="@(string.Equals(filter.SortBy, "newest", StringComparison.OrdinalIgnoreCase) || string.IsNullOrWhiteSpace(filter.SortBy))">Ən yeni</option>
+                    <option value="title" selected="@(string.Equals(filter.SortBy, "title", StringComparison.OrdinalIgnoreCase))">Ad</option>
+                    <option value="price" selected="@(string.Equals(filter.SortBy, "price", StringComparison.OrdinalIgnoreCase))">Qiymət</option>
+                    <option value="year" selected="@(string.Equals(filter.SortBy, "year", StringComparison.OrdinalIgnoreCase))">Nəşr ili</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label for="SortDirection" class="form-label">İstiqamət</label>
+                <select id="SortDirection" name="SortDirection" class="form-select">
+                    <option value="" selected="@(string.IsNullOrWhiteSpace(filter.SortDirection))">Standart</option>
+                    <option value="asc" selected="@(string.Equals(filter.SortDirection, "asc", StringComparison.OrdinalIgnoreCase))">Artan</option>
+                    <option value="desc" selected="@(string.Equals(filter.SortDirection, "desc", StringComparison.OrdinalIgnoreCase))">Azalan</option>
+                </select>
+            </div>
+
+            <div class="col-md-3 d-flex align-items-center pt-md-4">
+                <div class="form-check">
+                    <input id="InStockOnly" name="InStockOnly" type="checkbox" value="true"
+                           class="form-check-input" checked="@filter.InStockOnly" />
+                    <label for="InStockOnly" class="form-check-label">Yalnız stokda olanlar</label>
+                </div>
+            </div>
+
+            <div class="col-md-3 d-flex gap-2 justify-content-md-end">
+                <button type="submit" class="btn btn-primary">Filtrlə</button>
+                <a asp-controller="Books" asp-action="Index" class="btn btn-outline-secondary">Sıfırla</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert alert-danger" role="alert">
+        @Model.ErrorMessage
+    </div>
+}
+else if (Model.Books.Items.Count == 0)
+{
+    <div class="alert alert-info" role="alert">
+        Heç bir kitab tapılmadı
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+        @foreach (var book in Model.Books.Items)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    @if (!string.IsNullOrWhiteSpace(book.CoverImageUrl))
+                    {
+                        <img src="@book.CoverImageUrl" class="card-img-top book-cover" alt="@book.Title" />
+                    }
+                    else
+                    {
+                        <div class="card-img-top book-cover-placeholder d-flex flex-column align-items-center justify-content-center text-muted bg-light border-bottom">
+                            <span class="fw-semibold small">Şəkil yoxdur</span>
+                        </div>
+                    }
+                    <div class="card-body d-flex flex-column">
+                        <div class="mb-2">
+                            <span class="badge bg-light text-secondary border">@book.CategoryName</span>
+                        </div>
+                        <h2 class="h6 card-title mb-1">@book.Title</h2>
+                        <p class="card-text text-muted small mb-3">@book.AuthorName</p>
+
+                        <div class="mt-auto">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-bold text-primary fs-5">@book.FormattedPrice</span>
+                                @if (book.IsInStock)
+                                {
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">Stokda var</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Stokda yoxdur</span>
+                                }
+                            </div>
+                            <a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id"
+                               class="btn btn-outline-primary btn-sm w-100">Ətraflı</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (Model.Books.TotalPages > 1)
+    {
+        <nav aria-label="Səhifələmə" class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(Model.Books.Page <= 1 ? "disabled" : "")">
+                    <a class="page-link"
+                       asp-controller="Books"
+                       asp-action="Index"
+                       asp-route-Search="@filter.Search"
+                       asp-route-CategoryId="@filter.CategoryId"
+                       asp-route-AuthorId="@filter.AuthorId"
+                       asp-route-MinPrice="@(filter.MinPrice?.ToString(System.Globalization.CultureInfo.InvariantCulture))"
+                       asp-route-MaxPrice="@(filter.MaxPrice?.ToString(System.Globalization.CultureInfo.InvariantCulture))"
+                       asp-route-InStockOnly="@(filter.InStockOnly ? "true" : null)"
+                       asp-route-SortBy="@filter.SortBy"
+                       asp-route-SortDirection="@filter.SortDirection"
+                       asp-route-Page="@(Model.Books.Page - 1)"
+                       asp-route-PageSize="@Model.Books.PageSize">Əvvəlki</a>
+                </li>
+
+                @for (var i = 1; i <= Model.Books.TotalPages; i++)
+                {
+                    <li class="page-item @(i == Model.Books.Page ? "active" : "")">
+                        <a class="page-link"
+                           asp-controller="Books"
+                           asp-action="Index"
+                           asp-route-Search="@filter.Search"
+                           asp-route-CategoryId="@filter.CategoryId"
+                           asp-route-AuthorId="@filter.AuthorId"
+                           asp-route-MinPrice="@(filter.MinPrice?.ToString(System.Globalization.CultureInfo.InvariantCulture))"
+                           asp-route-MaxPrice="@(filter.MaxPrice?.ToString(System.Globalization.CultureInfo.InvariantCulture))"
+                           asp-route-InStockOnly="@(filter.InStockOnly ? "true" : null)"
+                           asp-route-SortBy="@filter.SortBy"
+                           asp-route-SortDirection="@filter.SortDirection"
+                           asp-route-Page="@i"
+                           asp-route-PageSize="@Model.Books.PageSize">@i</a>
+                    </li>
+                }
+
+                <li class="page-item @(Model.Books.Page >= Model.Books.TotalPages ? "disabled" : "")">
+                    <a class="page-link"
+                       asp-controller="Books"
+                       asp-action="Index"
+                       asp-route-Search="@filter.Search"
+                       asp-route-CategoryId="@filter.CategoryId"
+                       asp-route-AuthorId="@filter.AuthorId"
+                       asp-route-MinPrice="@(filter.MinPrice?.ToString(System.Globalization.CultureInfo.InvariantCulture))"
+                       asp-route-MaxPrice="@(filter.MaxPrice?.ToString(System.Globalization.CultureInfo.InvariantCulture))"
+                       asp-route-InStockOnly="@(filter.InStockOnly ? "true" : null)"
+                       asp-route-SortBy="@filter.SortBy"
+                       asp-route-SortDirection="@filter.SortDirection"
+                       asp-route-Page="@(Model.Books.Page + 1)"
+                       asp-route-PageSize="@Model.Books.PageSize">Növbəti</a>
+                </li>
+            </ul>
+        </nav>
+    }
+}
