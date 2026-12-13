@@ -1,0 +1,64 @@
+@model List<OnlineBookStore.Web.ViewModels.Orders.OrderViewModel>
+@{
+    ViewData["Title"] = "Sifarişlərim";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Sifarişlərim</h1>
+    <a asp-controller="Books" asp-action="Index" class="btn btn-outline-primary btn-sm">Kitablara qayıt</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="card shadow-sm text-center">
+        <div class="card-body p-5">
+            <h2 class="h4 mb-3">Hələ sifarişiniz yoxdur</h2>
+            <p class="text-muted mb-4">Kataloqdan kitab seçib səbətə əlavə edərək ilk sifarişinizi verə bilərsiniz.</p>
+            <a asp-controller="Books" asp-action="Index" class="btn btn-primary">Kitablara bax</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Sifariş №</th>
+                        <th>Tarix</th>
+                        <th>Status</th>
+                        <th class="text-end">Məbləğ</th>
+                        <th class="text-end">Əməliyyat</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">#@order.Id</td>
+                            <td class="text-nowrap">@order.FormattedOrderDate</td>
+                            <td>
+                                <span class="badge @order.StatusBadgeClass">@order.StatusDisplayName</span>
+                            </td>
+                            <td class="text-end fw-semibold text-nowrap">@order.FormattedTotalAmount</td>
+                            <td class="text-end text-nowrap">
+                                @if (order.IsPending)
+                                {
+                                    <a asp-controller="Orders" asp-action="Pay" asp-route-id="@order.Id"
+                                       class="btn btn-success btn-sm me-1">
+                                        İndi ödə
+                                    </a>
+                                }
+                                <a asp-controller="Orders" asp-action="Details" asp-route-id="@order.Id"
+                                   class="btn btn-outline-primary btn-sm">
+                                    Ətraflı
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

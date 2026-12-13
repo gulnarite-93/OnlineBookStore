@@ -1,0 +1,47 @@
+@model OnlineBookStore.Web.ViewModels.Auth.LoginViewModel
+@{
+    ViewData["Title"] = "Daxil ol";
+}
+
+<div class="row justify-content-center py-4">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h3 mb-4 text-center">Daxil ol</h1>
+
+                @if (ViewData.ModelState.TryGetValue(string.Empty, out var modelErrors) && modelErrors.Errors.Count > 0)
+                {
+                    <div class="alert alert-danger" role="alert">
+                        @foreach (var err in modelErrors.Errors)
+                        {
+                            <div>@err.ErrorMessage</div>
+                        }
+                    </div>
+                }
+
+                <form method="post" asp-controller="Account" asp-action="Login">
+                    <input type="hidden" asp-for="ReturnUrl" />
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label">Email</label>
+                        <input asp-for="Email" type="email" class="form-control" autocomplete="email" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Password" class="form-label">Parol</label>
+                        <input asp-for="Password" type="password" class="form-control" autocomplete="current-password" />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 mb-3">Daxil ol</button>
+
+                    <div class="text-center small text-muted">
+                        Hesabınız yoxdur?
+                        <a asp-controller="Account" asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl">Qeydiyyatdan keçin</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

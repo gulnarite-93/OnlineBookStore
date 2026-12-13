@@ -1,0 +1,109 @@
+@model OnlineBookStore.Web.ViewModels.Orders.PayViewModel
+@{
+    ViewData["Title"] = $"Ödəniş - Sifariş #{Model.OrderId}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Sifariş #@Model.OrderId üçün ödəniş</h1>
+    <a asp-controller="Orders" asp-action="Details" asp-route-id="@Model.OrderId" class="btn btn-outline-secondary btn-sm">
+        Sifariş detalına qayıt
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="alert alert-info" role="alert">
+            Bu, simulyasiyadır, real ödəniş edilmir. Test kartları:
+            <strong>4242 4242 4242 4242</strong> (uğurlu),
+            <strong>4000 0000 0000 0002</strong> (rədd edilir),
+            <strong>4000 0000 0000 9995</strong> (vəsait yoxdur)
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Kart məlumatları</h2>
+
+                @if (ViewData.ModelState.TryGetValue(string.Empty, out var modelErrors) && modelErrors.Errors.Count > 0)
+                {
+                    <div class="alert alert-danger" role="alert">
+                        @foreach (var err in modelErrors.Errors)
+                        {
+                            <div>@err.ErrorMessage</div>
+                        }
+                    </div>
+                }
+
+                <form method="post" asp-controller="Orders" asp-action="Pay" asp-route-id="@Model.OrderId" autocomplete="off">
+                    <div class="mb-3">
+                        <label asp-for="CardHolderName" class="form-label">Kart sahibinin adı</label>
+                        <input asp-for="CardHolderName" class="form-control" autocomplete="off" maxlength="100"
+                               placeholder="Məs. Aydın Məmmədov" />
+                        <span asp-validation-for="CardHolderName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="CardNumber" class="form-label">Kart nömrəsi</label>
+                        <input type="text" id="CardNumber" name="CardNumber" value="" class="form-control"
+                               autocomplete="off" inputmode="numeric" maxlength="23" placeholder="4242 4242 4242 4242" />
+                        <span asp-validation-for="CardNumber" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-sm-4">
+                            <label for="ExpiryMonth" class="form-label">Bitmə ayı</label>
+                            <input type="number" id="ExpiryMonth" name="ExpiryMonth" value="" min="1" max="12"
+                                   class="form-control" autocomplete="off" placeholder="1-12" />
+                            <span asp-validation-for="ExpiryMonth" class="text-danger small"></span>
+                        </div>
+                        <div class="col-sm-4">
+                            <label for="ExpiryYear" class="form-label">Bitmə ili</label>
+                            <input type="number" id="ExpiryYear" name="ExpiryYear" value="" min="2000" max="2100"
+                                   class="form-control" autocomplete="off" placeholder="Məs. 2028" />
+                            <span asp-validation-for="ExpiryYear" class="text-danger small"></span>
+                        </div>
+                        <div class="col-sm-4">
+                            <label for="Cvv" class="form-label">CVV</label>
+                            <input type="password" id="Cvv" name="Cvv" value="" class="form-control"
+                                   autocomplete="off" inputmode="numeric" maxlength="4" placeholder="123" />
+                            <span asp-validation-for="Cvv" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100">
+                        Ödənişi tamamla@(Model.Order is not null ? $" ({Model.Order.FormattedTotalAmount})" : string.Empty)
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Order is not null)
+    {
+        <div class="col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-3">Sifariş xülasəsi</h2>
+                    <div class="mb-3 small text-muted">
+                        Çatdırılma ünvanı: <span class="text-dark fw-semibold">@Model.Order.ShippingAddress</span>
+                    </div>
+                    <ul class="list-group list-group-flush mb-3">
+                        @foreach (var item in Model.Order.Items)
+                        {
+                            <li class="list-group-item px-0 d-flex justify-content-between align-items-start">
+                                <div class="me-2">
+                                    <div class="fw-semibold">@item.BookTitle</div>
+                                    <div class="small text-muted">@item.Quantity ədəd &times; @item.FormattedUnitPrice</div>
+                                </div>
+                                <span class="fw-semibold text-nowrap">@item.FormattedSubtotal</span>
+                            </li>
+                        }
+                    </ul>
+                    <div class="d-flex justify-content-between align-items-center border-top pt-3">
+                        <span class="text-muted">Ödəniləcək məbləğ:</span>
+                        <span class="fs-4 fw-bold text-primary">@Model.Order.FormattedTotalAmount</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,91 @@
+@model OnlineBookStore.Web.ViewModels.Cart.CartViewModel
+@{
+    ViewData["Title"] = "Səbət";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Səbət</h1>
+    @if (Model.Items.Count > 0)
+    {
+        <form method="post" asp-controller="Cart" asp-action="Clear">
+            <button type="submit" class="btn btn-outline-danger btn-sm">Səbəti təmizlə</button>
+        </form>
+    }
+</div>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="card shadow-sm text-center">
+        <div class="card-body p-5">
+            <h2 class="h4 mb-3">Səbətiniz boşdur</h2>
+            <p class="text-muted mb-4">Kataloqdan bəyəndiyiniz kitabları səbətə əlavə edə bilərsiniz.</p>
+            <a asp-controller="Books" asp-action="Index" class="btn btn-primary">Kitablara qayıt</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Kitab</th>
+                                <th class="text-end">Qiymət</th>
+                                <th style="width: 170px;">Miqdar</th>
+                                <th class="text-end">Cəm</th>
+                                <th class="text-end">Əməliyyat</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Items)
+                            {
+                                <tr>
+                                    <td>
+                                        <a asp-controller="Books" asp-action="Details" asp-route-id="@item.BookId"
+                                           class="fw-semibold text-decoration-none">
+                                            @item.BookTitle
+                                        </a>
+                                    </td>
+                                    <td class="text-end text-nowrap">@item.FormattedUnitPrice</td>
+                                    <td>
+                                        <form method="post" asp-controller="Cart" asp-action="UpdateQuantity" class="d-flex gap-1">
+                                            <input type="hidden" name="bookId" value="@item.BookId" />
+                                            <input type="number" name="quantity" value="@item.Quantity" min="1"
+                                                   class="form-control form-control-sm" aria-label="Miqdar" />
+                                            <button type="submit" class="btn btn-outline-primary btn-sm">Yenilə</button>
+                                        </form>
+                                    </td>
+                                    <td class="text-end fw-semibold text-nowrap">@item.FormattedSubtotal</td>
+                                    <td class="text-end">
+                                        <form method="post" asp-controller="Cart" asp-action="Remove">
+                                            <input type="hidden" name="bookId" value="@item.BookId" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Çıxar</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-3">Sifariş xülasəsi</h2>
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="text-muted">Ümumi məbləğ:</span>
+                        <span class="fs-4 fw-bold text-primary">@Model.FormattedTotalAmount</span>
+                    </div>
+                    <a asp-controller="Orders" asp-action="Checkout" class="btn btn-primary w-100">
+                        Sifarişi rəsmiləşdir
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+}

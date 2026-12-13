@@ -4,4 +4,5 @@
   <Project Path="OnlineBookStore.Data/OnlineBookStore.Data.csproj" />
   <Project Path="OnlineBookStore.Domain/OnlineBookStore.Domain.csproj" />
   <Project Path="OnlineBookStore.Tests/OnlineBookStore.Tests.csproj" />
+  <Project Path="OnlineBookStore.Web/OnlineBookStore.Web.csproj" />
 </Solution>
