@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.WebUtilities;
 using OnlineBookStore.Web.ViewModels;
 using OnlineBookStore.Web.ViewModels.Auth;
 using OnlineBookStore.Web.ViewModels.Cart;
+using OnlineBookStore.Web.ViewModels.Orders;
 
 namespace OnlineBookStore.Web.Services;
 
@@ -130,6 +131,39 @@ public class ApiClient : IApiClient
 
     public Task<ApiResult> ClearCartAsync(CancellationToken cancellationToken = default) =>
         SendNoContentAsync(HttpMethod.Delete, "/api/cart", cancellationToken);
+
+    public Task<ApiResult<OrderViewModel>> CreateOrderAsync(string shippingAddress, CancellationToken cancellationToken = default) =>
+        SendAsync<OrderViewModel>(
+            HttpMethod.Post,
+            "/api/orders",
+            new { shippingAddress = shippingAddress ?? string.Empty },
+            cancellationToken);
+
+    public Task<ApiResult<List<OrderViewModel>>> GetMyOrdersAsync(CancellationToken cancellationToken = default) =>
+        SendAsync<List<OrderViewModel>>(HttpMethod.Get, "/api/orders", null, cancellationToken);
+
+    public Task<ApiResult<OrderViewModel>> GetMyOrderByIdAsync(int id, CancellationToken cancellationToken = default) =>
+        SendAsync<OrderViewModel>(HttpMethod.Get, $"/api/orders/{id}", null, cancellationToken);
+
+    public Task<ApiResult<OrderViewModel>> CancelOrderAsync(int id, CancellationToken cancellationToken = default) =>
+        SendAsync<OrderViewModel>(HttpMethod.Post, $"/api/orders/{id}/cancel", null, cancellationToken);
+
+    public Task<ApiResult<PaymentResultViewModel>> PayOrderAsync(int id, PayViewModel model, CancellationToken cancellationToken = default) =>
+        SendAsync<PaymentResultViewModel>(
+            HttpMethod.Post,
+            $"/api/orders/{id}/pay",
+            new
+            {
+                cardNumber = model.CardNumber ?? string.Empty,
+                cardHolderName = model.CardHolderName ?? string.Empty,
+                expiryMonth = model.ExpiryMonth ?? 0,
+                expiryYear = model.ExpiryYear ?? 0,
+                cvv = model.Cvv ?? string.Empty
+            },
+            cancellationToken);
+
+    public Task<ApiResult<List<PaymentResultViewModel>>> GetOrderPaymentsAsync(int id, CancellationToken cancellationToken = default) =>
+        SendAsync<List<PaymentResultViewModel>>(HttpMethod.Get, $"/api/orders/{id}/payments", null, cancellationToken);
 
     private async Task<ApiResult<T>> SendAsync<T>(
         HttpMethod method,

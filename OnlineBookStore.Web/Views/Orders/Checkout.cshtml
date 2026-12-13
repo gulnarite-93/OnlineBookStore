@@ -1,0 +1,78 @@
+@model OnlineBookStore.Web.ViewModels.Orders.CheckoutViewModel
+@{
+    ViewData["Title"] = "Sifarişin rəsmiləşdirilməsi";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Sifarişin rəsmiləşdirilməsi</h1>
+    <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-secondary btn-sm">Səbətə qayıt</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Çatdırılma məlumatları</h2>
+
+                @if (ViewData.ModelState.TryGetValue(string.Empty, out var modelErrors) && modelErrors.Errors.Count > 0)
+                {
+                    <div class="alert alert-danger" role="alert">
+                        @foreach (var err in modelErrors.Errors)
+                        {
+                            <div>@err.ErrorMessage</div>
+                        }
+                    </div>
+                }
+
+                <form method="post" asp-controller="Orders" asp-action="Checkout">
+                    <div class="mb-4">
+                        <label asp-for="ShippingAddress" class="form-label">Çatdırılma ünvanı</label>
+                        <textarea asp-for="ShippingAddress" rows="3" maxlength="300" class="form-control"
+                                  placeholder="Şəhər, küçə, ev/mənzil nömrəsi..."></textarea>
+                        <span asp-validation-for="ShippingAddress" class="text-danger small"></span>
+                        <div class="form-text">Maksimum 300 simvol.</div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Sifarişi təsdiqlə və ödənişə keç</button>
+                        <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-secondary">Geri qayıt</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Səbətin xülasəsi</h2>
+
+                @if (Model.Cart.Items.Count == 0)
+                {
+                    <p class="text-muted mb-3">Səbətiniz boşdur.</p>
+                    <a asp-controller="Books" asp-action="Index" class="btn btn-outline-primary btn-sm">Kitablara qayıt</a>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush mb-3">
+                        @foreach (var item in Model.Cart.Items)
+                        {
+                            <li class="list-group-item px-0 d-flex justify-content-between align-items-start">
+                                <div class="me-2">
+                                    <div class="fw-semibold">@item.BookTitle</div>
+                                    <div class="small text-muted">@item.Quantity ədəd &times; @item.FormattedUnitPrice</div>
+                                </div>
+                                <span class="fw-semibold text-nowrap">@item.FormattedSubtotal</span>
+                            </li>
+                        }
+                    </ul>
+
+                    <div class="d-flex justify-content-between align-items-center border-top pt-3">
+                        <span class="text-muted">Ümumi məbləğ:</span>
+                        <span class="fs-4 fw-bold text-primary">@Model.Cart.FormattedTotalAmount</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -81,10 +81,9 @@ else
                         <span class="text-muted">Ümumi məbləğ:</span>
                         <span class="fs-4 fw-bold text-primary">@Model.FormattedTotalAmount</span>
                     </div>
-                    <button type="button" class="btn btn-primary w-100" disabled title="Növbəti mərhələdə aktiv olacaq">
+                    <a asp-controller="Orders" asp-action="Checkout" class="btn btn-primary w-100">
                         Sifarişi rəsmiləşdir
-                    </button>
-                    <div class="text-muted small text-center mt-2">Sifariş rəsmiləşdirmə tezliklə aktiv olacaq</div>
+                    </a>
                 </div>
             </div>
         </div>
