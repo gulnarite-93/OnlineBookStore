@@ -131,8 +131,29 @@ else
                                     <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Stokda yoxdur</span>
                                 }
                             </div>
-                            <a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id"
-                               class="btn btn-outline-primary btn-sm w-100">Ətraflı</a>
+                            <div class="d-flex gap-2">
+                                <a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id"
+                                   class="btn btn-outline-primary btn-sm flex-fill">Ətraflı</a>
+                                @if (!book.IsInStock)
+                                {
+                                    <button type="button" class="btn btn-secondary btn-sm flex-fill" disabled>Səbətə at</button>
+                                }
+                                else if (User.Identity?.IsAuthenticated == true)
+                                {
+                                    <form method="post" asp-controller="Cart" asp-action="Add" class="flex-fill">
+                                        <input type="hidden" name="BookId" value="@book.Id" />
+                                        <input type="hidden" name="Quantity" value="1" />
+                                        <input type="hidden" name="ReturnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                                        <button type="submit" class="btn btn-primary btn-sm w-100">Səbətə at</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <a asp-controller="Account" asp-action="Login"
+                                       asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)"
+                                       class="btn btn-primary btn-sm flex-fill">Səbətə at</a>
+                                }
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -64,11 +64,38 @@
                     <dd class="col-sm-9">@Model.CategoryName</dd>
                 </dl>
 
-                <div class="mt-auto d-flex align-items-center gap-3">
-                    <button type="button" class="btn btn-primary btn-lg" disabled title="Növbəti mərhələdə aktiv olacaq">
-                        Səbətə at
-                    </button>
-                    <span class="text-muted small">Səbət funksionallığı tezliklə aktiv olacaq</span>
+                <div class="mt-auto">
+                    @if (!Model.IsInStock)
+                    {
+                        <div class="d-flex align-items-center gap-3">
+                            <button type="button" class="btn btn-secondary btn-lg" disabled>Səbətə at</button>
+                            <span class="text-muted small">Hazırda stokda yoxdur</span>
+                        </div>
+                    }
+                    else if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <form method="post" asp-controller="Cart" asp-action="Add" class="d-flex flex-wrap align-items-center gap-3">
+                            <input type="hidden" name="BookId" value="@Model.Id" />
+                            <input type="hidden" name="ReturnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                            <div class="input-group" style="width: 150px;">
+                                <label for="Quantity" class="input-group-text">Miqdar</label>
+                                <input id="Quantity" type="number" name="Quantity" value="1" min="1" max="@Model.StockQuantity" class="form-control" />
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-lg">Səbətə at</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="d-flex flex-wrap align-items-center gap-3">
+                            <div class="input-group" style="width: 150px;">
+                                <label for="GuestQuantity" class="input-group-text">Miqdar</label>
+                                <input id="GuestQuantity" type="number" value="1" min="1" max="@Model.StockQuantity" class="form-control" />
+                            </div>
+                            <a asp-controller="Account" asp-action="Login"
+                               asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)"
+                               class="btn btn-primary btn-lg">Səbətə at</a>
+                        </div>
+                    }
                 </div>
             </div>
         </div>
